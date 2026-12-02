@@ -1,7 +1,7 @@
 // JANUS entry hand-in: copies the game and its screenshots into the dossier
 // output directory, then asks make.fun's library to write dossier.json there.
 // Runs with `node main.ts` on Node 22 (erasable TypeScript, no build step).
-import { mkdirSync, cpSync, existsSync, writeFileSync, statSync } from "node:fs";
+import { mkdirSync, cpSync, existsSync, writeFileSync, statSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildDossier } from "./vendor/makefun-game.ts";
 
@@ -51,6 +51,12 @@ function* walk(dir: string): Generator<{ path: string; size: number }> {
 
 import { readdirSync } from "node:fs";
 
+// Rebuild the output from scratch: a stale game/ or screenshots/ left by an
+// earlier run (files moved or renamed since) would leak into the dossier.
+for (const name of ["game", "screenshots", "dossier.json"]) {
+  const stale = join(OUT, name);
+  if (existsSync(stale)) rmSync(stale, { recursive: true, force: true });
+}
 mkdirSync(OUT, { recursive: true });
 place("game");
 place("screenshots");
